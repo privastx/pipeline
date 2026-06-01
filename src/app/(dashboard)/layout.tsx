@@ -1,12 +1,21 @@
+import { redirect } from "next/navigation";
+import { getServerSession } from "next-auth";
+
+import { ErrorBoundary } from "@/components/common/error-boundary";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { ErrorBoundary } from "@/components/common/error-boundary";
+import { authOptions } from "@/lib/auth";
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
+    redirect("/login");
+  }
+
   return (
     <div className="flex h-screen">
       <Sidebar />

@@ -1,3 +1,4 @@
+"use client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,7 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center justify-center py-12 text-center",
-        className
+        className,
       )}
     >
       {icon && <div className="mb-4 text-muted-foreground">{icon}</div>}

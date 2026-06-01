@@ -1,8 +1,10 @@
 "use client";
 
+import { LogOut, Menu, Moon, Sun } from "lucide-react";
+import { signOut } from "next-auth/react";
+
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/stores/app-store";
-import { Menu, Sun, Moon } from "lucide-react";
 
 export function Header() {
   const { toggleSidebar, theme, setTheme } = useAppStore();
@@ -13,7 +15,7 @@ export function Header() {
         <Button variant="ghost" size="icon" onClick={toggleSidebar}>
           <Menu className="h-5 w-5" />
         </Button>
-        <span className="font-semibold">App Name</span>
+        <span className="font-semibold">Pipeline CRM</span>
       </div>
 
       <div className="flex items-center gap-2">
@@ -27,6 +29,13 @@ export function Header() {
           ) : (
             <Sun className="h-5 w-5" />
           )}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => signOut({ callbackUrl: "/login" })}
+        >
+          <LogOut className="h-5 w-5" />
         </Button>
       </div>
     </header>

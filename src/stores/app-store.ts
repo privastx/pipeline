@@ -12,7 +12,7 @@ export const useAppStore = create<AppState>((set) => ({
   sidebarOpen: true,
   theme:
     (typeof window !== "undefined" &&
-      localStorage.getItem("theme") as "light" | "dark") ||
+      (localStorage.getItem("theme") as "light" | "dark")) ||
     "light",
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
