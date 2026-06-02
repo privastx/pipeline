@@ -17,6 +17,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000)
 
+Credentials - admin@pipeline.com / admin
+
 ## Features
 
 - **Authentication** — User signup/login with NextAuth (JWT strategy, email/password)
