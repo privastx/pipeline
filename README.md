@@ -30,6 +30,134 @@ Credentials - admin@pipeline.com / admin
 - **Metadata** — JSONB fields for tags and custom fields, validated with Zod
 - **Responsive** — Dashboard layout with sidebar navigation
 
+## REST API
+
+All API endpoints require authentication via NextAuth session. The endpoints use `getServerSession` to validate the session and reject requests with a `401 Unauthorized` response if no valid session exists.
+
+### Authentication
+
+The app uses NextAuth with JWT strategy and credentials provider. To authenticate with the API from an external service:
+
+1. **Obtain a session** by signing in via `/api/auth/callback/credentials` with email/password
+2. **Use the session cookie** — `getServerSession` reads the NextAuth session from cookies automatically
+
+For external services, you may want to add an API key or bearer token mechanism, as the current setup relies on cookie-based sessions which are designed for browser contexts.
+
+### Accounts
+
+| Method | Endpoint            | Description       |
+| ------ | ------------------- | ----------------- |
+| GET    | `/api/accounts`     | List all accounts |
+| POST   | `/api/accounts`     | Create an account |
+| GET    | `/api/accounts/:id` | Get account by ID |
+| PUT    | `/api/accounts/:id` | Update an account |
+| DELETE | `/api/accounts/:id` | Delete an account |
+
+**Create/Update body:**
+
+```json
+{
+  "name": "Acme Corp",
+  "website": "https://acme.com",
+  "industry": "Technology"
+}
+```
+
+### Contacts
+
+| Method | Endpoint            | Description       |
+| ------ | ------------------- | ----------------- |
+| GET    | `/api/contacts`     | List all contacts |
+| POST   | `/api/contacts`     | Create a contact  |
+| GET    | `/api/contacts/:id` | Get contact by ID |
+| PUT    | `/api/contacts/:id` | Update a contact  |
+| DELETE | `/api/contacts/:id` | Delete a contact  |
+
+**Query params:** `?accountId=` — filter contacts by account
+
+**Create/Update body:**
+
+```json
+{
+  "accountId": "uuid",
+  "firstName": "John",
+  "lastName": "Doe",
+  "jobTitle": "CTO",
+  "email": "john@acme.com",
+  "mobilePhone": "+1234567890",
+  "businessPhone": "+0987654321"
+}
+```
+
+### Opportunities
+
+| Method | Endpoint                 | Description            |
+| ------ | ------------------------ | ---------------------- |
+| GET    | `/api/opportunities`     | List all opportunities |
+| POST   | `/api/opportunities`     | Create an opportunity  |
+| GET    | `/api/opportunities/:id` | Get opportunity by ID  |
+| PUT    | `/api/opportunities/:id` | Update an opportunity  |
+| DELETE | `/api/opportunities/:id` | Delete an opportunity  |
+
+**Create/Update body:**
+
+```json
+{
+  "name": "Acme Enterprise Deal",
+  "accountId": "uuid",
+  "primaryContactId": "uuid",
+  "stage": "qualification",
+  "totalValue": "50000.00",
+  "expectedCloseDate": "2025-06-01T00:00:00Z",
+  "metadata": {}
+}
+```
+
+Valid stages: `qualification`, `presentation`, `proposal`, `contracting`, `closed_won`
+
+### Activities
+
+| Method | Endpoint              | Description        |
+| ------ | --------------------- | ------------------ |
+| GET    | `/api/activities`     | List activities    |
+| POST   | `/api/activities`     | Create an activity |
+| GET    | `/api/activities/:id` | Get activity by ID |
+| PUT    | `/api/activities/:id` | Update an activity |
+| DELETE | `/api/activities/:id` | Delete an activity |
+
+**Query params:** `?opportunityId=` — required, filter activities by opportunity
+
+**Create/Update body:**
+
+```json
+{
+  "opportunityId": "uuid",
+  "type": "task",
+  "description": "Follow up with client",
+  "status": "not_started",
+  "stage": "qualification",
+  "assignedTo": "uuid"
+}
+```
+
+Valid types: `note`, `task`
+Valid statuses: `not_started`, `completed`
+
+### Error Responses
+
+All endpoints return errors in a consistent format:
+
+```json
+{ "error": "Description of the error" }
+```
+
+Common status codes:
+
+- `400` — Bad request (invalid JSON, validation failure)
+- `401` — Unauthorized (missing or invalid session)
+- `404` — Not found (resource does not exist)
+- `500` — Internal server error
+
 ## Tech Stack
 
 **Core:**
