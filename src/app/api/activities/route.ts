@@ -1,18 +1,16 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
 import { db } from "@/db";
 import { activities } from "@/db/schema";
-import { authOptions } from "@/lib/auth";
+import { authResponse, getAuthUser } from "@/lib/auth-api";
 import { activityFormSchema } from "@/schemas/activity";
 
 export async function GET(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await getAuthUser(request);
+    const unauthorized = authResponse(auth);
+    if (unauthorized) return unauthorized;
 
     const { searchParams } = new URL(request.url);
     const opportunityId = searchParams.get("opportunityId");
@@ -42,10 +40,9 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await getAuthUser(request);
+    const unauthorized = authResponse(auth);
+    if (unauthorized) return unauthorized;
 
     const body = await request.json();
     const validated = activityFormSchema.parse(body);
@@ -64,9 +61,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json(newActivity[0], { status: 201 });
   } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     if (error instanceof SyntaxError) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }

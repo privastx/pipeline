@@ -36,12 +36,24 @@ All API endpoints require authentication via NextAuth session. The endpoints use
 
 ### Authentication
 
-The app uses NextAuth with JWT strategy and credentials provider. To authenticate with the API from an external service:
+The app uses NextAuth with JWT strategy and credentials provider. All API endpoints accept either session cookies or bearer tokens.
 
-1. **Obtain a session** by signing in via `/api/auth/callback/credentials` with email/password
-2. **Use the session cookie** — `getServerSession` reads the NextAuth session from cookies automatically
+**Session cookie (browser context):** Requests made from the frontend automatically include the NextAuth session cookie.
 
-For external services, you may want to add an API key or bearer token mechanism, as the current setup relies on cookie-based sessions which are designed for browser contexts.
+**Bearer token (external API / TUI):** Exchange credentials for a JWT token, then pass it in the `Authorization` header.
+
+```bash
+# Step 1: Get a token
+curl -X POST http://localhost:3000/api/auth/token \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@pipeline.com","password":"admin"}'
+
+# Step 2: Use the token
+curl http://localhost:3000/api/accounts \
+  -H "Authorization: Bearer <token>"
+```
+
+Tokens expire after 7 days. Set `JWT_SECRET` or `NEXTAUTH_SECRET` in `.env` to configure the signing key.
 
 ### Accounts
 
@@ -185,7 +197,7 @@ Common status codes:
 src/
 ├── actions/            # Server actions (accounts, contacts, opportunities, activities)
 ├── app/                # Next.js App Router (pages, layouts, API routes)
-│   ├── api/auth/       # NextAuth API routes
+│   ├── api/auth/       # NextAuth API routes + bearer token issuance
 │   └── (dashboard)/    # Protected dashboard routes
 ├── components/
 │   ├── ui/             # Base UI primitives (Button, Input, Card)
@@ -197,7 +209,7 @@ src/
 │   └── forms/          # Shared form components
 ├── db/                 # Database connection and Drizzle schema
 ├── hooks/              # Shared hooks (debounce, local storage, media query)
-├── lib/                # Utilities (cn, formatBytes, formatDate, auth helpers)
+├── lib/                # Utilities (cn, formatBytes, formatDate, auth helpers, API auth)
 ├── schemas/            # Zod validation schemas
 └── stores/             # Zustand stores
 ```

@@ -1,21 +1,19 @@
 import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 
 import { db } from "@/db";
 import { activities } from "@/db/schema";
-import { authOptions } from "@/lib/auth";
+import { authResponse, getAuthUser } from "@/lib/auth-api";
 import { activityFormSchema } from "@/schemas/activity";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: { id: string } },
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await getAuthUser(request);
+    const unauthorized = authResponse(auth);
+    if (unauthorized) return unauthorized;
 
     const result = await db
       .select()
@@ -46,10 +44,9 @@ export async function PUT(
   { params }: { params: { id: string } },
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await getAuthUser(request);
+    const unauthorized = authResponse(auth);
+    if (unauthorized) return unauthorized;
 
     const body = await request.json();
     const validated = activityFormSchema.partial().parse(body);
@@ -67,9 +64,6 @@ export async function PUT(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     if (error instanceof SyntaxError) {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
@@ -82,22 +76,18 @@ export async function PUT(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: { id: string } },
 ) {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const auth = await getAuthUser(request);
+    const unauthorized = authResponse(auth);
+    if (unauthorized) return unauthorized;
 
     await db.delete(activities).where(eq(activities.id, params.id));
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    if (error instanceof Error && error.message === "Unauthorized") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
     console.error("Failed to delete activity:", error);
     return NextResponse.json(
       { error: "Failed to delete activity" },
